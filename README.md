@@ -95,6 +95,8 @@ Replace example values with your lab configuration. Do not store passwords, toke
 | 13 | Disconnect | Closes only sessions created by this script. |
 | 0 | Exit | Disconnects this script's sessions and exits. |
 
+Before each selected option runs, the console is cleared. The option's output is then shown, followed by the menu again.
+
 ## Suggested lab workflow
 
 1. Import `PSWindowsUpdate.xml` on each disposable lab target and validate the task's principal and behavior.

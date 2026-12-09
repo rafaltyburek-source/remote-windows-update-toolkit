@@ -525,6 +525,8 @@ function Show-Menu {
         Write-Host ' 0  Exit'
         $choice = Read-Host 'Choose an action'
 
+        Clear-Host
+
         try {
             switch ($choice) {
                 '1' { Select-TargetList }

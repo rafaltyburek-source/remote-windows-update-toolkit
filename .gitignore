@@ -1,0 +1,19 @@
+# Local inventories and generated reports; keep only servers.example.csv.
+*.csv
+!servers.example.csv
+reports/
+*.report.csv
+*.log
+windows-update-history.csv
+
+# Local environment and credentials.
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+token.bin
+
+# Do not stage the legacy source alongside this sanitized implementation.
+RemoteWindowsUpdate_V2.ps1

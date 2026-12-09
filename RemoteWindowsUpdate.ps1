@@ -111,7 +111,8 @@ function Connect-ManagedSessions {
         Write-Warning 'Load a valid target list first.'
         return
     }
-    if ((Get-OpenManagedSessions).Count -gt 0) {
+    $openSessions = @(Get-OpenManagedSessions)
+    if ($openSessions.Count -gt 0) {
         Write-Warning "Disconnect this script's current sessions before loading a different target set."
         return
     }

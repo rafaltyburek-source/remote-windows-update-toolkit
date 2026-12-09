@@ -2,7 +2,7 @@
 
 This is a sanitized portfolio rework of an interactive PowerShell tool for coordinating Windows Update work across a small, CSV-selected group of Windows Server hosts. It uses WinRM for endpoint operations and can optionally update host membership in a monitoring maintenance group.
 
-The update installation is delegated to a scheduled task that must already exist on each target. This script does not install updates by running arbitrary commands.
+The update installation is delegated to a scheduled task on each target. The included `PSWindowsUpdate.xml` is a required part of this toolkit and defines the task that menu choice 6 starts. The task must be imported locally on every target before using that menu choice.
 
 ## Safety scope
 
@@ -23,11 +23,26 @@ This remains an administrative prototype. Use a disposable lab first and review 
 - Windows PowerShell 5.1 in an interactive Windows session; the CSV and report dialogs use Windows Forms.
 - WinRM enabled and reachable on each target.
 - An account authorized for the exact remoting operations being used.
-- The Windows Update utilities and configured scheduled task available on each target.
-- The PSWindowsUpdate module on targets when exporting update history.
+- The included scheduled task imported on every target; see [Required scheduled task](#required-scheduled-task).
+- The PSWindowsUpdate module installed on each target and available to Local System for the scheduled task and update-history export.
 - The PSZabbix module and an HTTPS monitoring API endpoint only when using menu choices 11 or 12.
 
 The prototype was designed around Windows Server 2012, 2016, and 2019 era update tooling. Validate support and command behavior in the environment where you intend to use it.
+
+## Required scheduled task
+
+`PSWindowsUpdate.xml` is a sanitized Task Scheduler definition and a required runtime component. Import it on every target machine using Task Scheduler's **Import Task…** action. It registers the task as `WindowsUpdateInstall` in the root of Task Scheduler Library, which matches the toolkit's default task name. The XML file in the repository does not install the task by itself.
+
+The included task is on-demand only and has no calendar trigger. The toolkit starts it on one selected host after the operator types `START`. It runs as Local System with the highest run level, accepts all updates found by `Install-WindowsUpdate`, suppresses automatic reboot, and writes its output to `C:\ProgramData\WindowsUpdate\Update.log`.
+
+Before importing or running it:
+
+1. Install the `PSWindowsUpdate` module for all users, or otherwise ensure Local System can import it.
+2. Import `PSWindowsUpdate.xml` on each target and confirm the task is named `WindowsUpdateInstall` in the root task library.
+3. Review its Local System principal, highest run level, on-demand setting, update behavior, and log folder permissions.
+4. Confirm the task works on one disposable lab host before using it on other machines.
+
+`AcceptAll` installs all updates offered by the module without asking about each update. `IgnoreReboot` prevents the task from restarting the machine automatically; an update may still require a separately planned restart. If you change the task's log path, set `WINDOWS_UPDATE_LOG_PATH` to the same path for menu choice 7.
 
 ## Target CSV
 
@@ -82,16 +97,17 @@ Replace example values with your lab configuration. Do not store passwords, toke
 
 ## Suggested lab workflow
 
-1. Make a local copy of servers.example.csv named servers.csv and replace the example names with lab hosts.
-2. Connect with choice 2, then inspect the list with 3.
-3. Use 4, 5, 7, and 8 to inspect update state before making a change.
-4. Confirm the scheduled task and maintenance window on one test host.
-5. Use 6 only for that selected host, then verify progress with 7.
-6. Export a report with 10 if needed, and disconnect with 13.
+1. Import `PSWindowsUpdate.xml` on each disposable lab target and validate the task's principal and behavior.
+2. Make a local copy of `servers.example.csv` named `servers.csv` and replace the example names with lab hosts.
+3. Connect with choice 2, then inspect the list with 3.
+4. Use 4, 5, 7, and 8 to inspect update state before making a change.
+5. Confirm the task and maintenance window on one test host.
+6. Use 6 only for that selected host, then verify progress with 7.
+7. Export a report with 10 if needed, and disconnect with 13.
 
 ## Limitations
 
-- The scheduled task, its permissions, and its update policy are outside this script's control.
+- The toolkit starts the configured task but does not validate its imported command, permissions, module availability, or update policy.
 - Update-log counts are based on matching text, not a verified task result.
 - Update detection requests a scan; it does not wait for scan completion.
 - The RDP check tests connectivity from the operator's computer, not from another server.
@@ -101,4 +117,4 @@ Replace example values with your lab configuration. Do not store passwords, toke
 
 ## Portfolio note
 
-This folder contains a new, sanitized implementation and a synthetic CSV. Do not add the original environment-specific script or its live inventory. Review the full Git history and all files before making a repository public.
+This folder contains a new, sanitized implementation, a synthetic CSV, and a sanitized on-demand task definition. Do not add the original environment-specific script, its live inventory, or the original task XML. Review the full Git history and all files before making a repository public.
